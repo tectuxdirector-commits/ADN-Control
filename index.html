@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>ADN Control</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    /* ===== General ===== */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f7f6;
+      color: #333;
+    }
+
+    /* HEADINGS */
+    h1, h2, h3 { color: #2e7d32; margin: 0 0 8px 0; }
+
+    /* ===== LOGIN ===== */
+    .login-body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    .login-container {
+      background: white;
+      padding: 24px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      width: 320px;
+      text-align: center;
+    }
+    .login-container img { width: 200px; margin-bottom: 10px; }
+    .login-container h2 { margin-bottom: 20px; }
+    .login-container label { display: block; text-align: left; margin: 8px 0 4px; font-size: 14px; }
+    .login-container input {
+      width: 100%; padding: 10px; border: 1px solid #ccc;
+      border-radius: 6px; margin-bottom: 14px;
+    }
+    .login-container button {
+      width: 100%; padding: 10px;
+      background: #2e7d32; color: white; border: none;
+      border-radius: 6px; cursor: pointer;
+    }
+    .login-container button:hover { background: #1b5e20; }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: 250px;
+      background: #2e7d32;
+      color: white;
+      height: 100vh;
+      position: fixed;
+      overflow-y: auto;
+      display: none; /* Oculto hasta login exitoso */
+    }
+    .sidebar .logo {
+      background: #2e7d32;
+      text-align: center;
+      padding: 40px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .sidebar .logo img {
+      width: 200px;
+      margin-bottom: 10px;
+    }
+    .sidebar .logo h2 { font-size: 18px; color: white; }
+    .menu { list-style: none; padding: 0; margin: 0; }
+    .menu li { border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .menu a {
+      display: block; padding: 14px 20px;
+      color: white; text-decoration: none; font-size: 14px;
+    }
+    .menu a i { margin-right: 10px; width: 18px; text-align: center; }
+    .menu a:hover { background: #1b5e20; }
+    .has-submenu ul { display: none; list-style: none; padding-left: 12px; margin: 0; background: #388e3c; }
+    .has-submenu.open ul { display: block; }
+    .has-submenu .arrow { float: right; }
+
+    /* ===== MAIN ===== */
+    .main { margin-left: 250px; padding: 24px; display: none; }
+
+    /* ===== Modal ===== */
+    .modal {
+      display: none; 
+      position: fixed; 
+      z-index: 1000; 
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      overflow-y: auto;
+    }
+    .modal-content {
+      background: #fff;
+      margin: 5% auto;
+      padding: 20px;
+      border-radius: 10px;
+      width: 80%;
+      max-width: 900px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .close {
+      float: right;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    /* ===== ENCUESTA ===== */
+    .form-encuesta table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .form-encuesta thead th { background: #f5f5f5; text-align: left; padding: 8px; }
+    .form-encuesta td, .form-encuesta th { padding: 8px; border-bottom: 1px solid #e9e9e9; }
+    .form-encuesta td input[type="radio"] { display: block; margin: 0 auto; }
+    .acciones-form { margin-top: 14px; display: flex; justify-content: flex-end; gap: 8px; }
+    #guardarEncuesta {
+      padding: 10px 14px;
+      background: #2e7d32; color: white; border: none; border-radius: 6px; cursor: pointer;
+    }
+    #guardarEncuesta:hover { background: #1b5e20; }
+
+    /* TABLA CONSULTAS */
+    #tablaConsultas { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    #tablaConsultas th, #tablaConsultas td { padding: 8px; border-bottom: 1px solid #e9e9e9; text-align: left; }
+
+    /* RESPONSIVE */
+    @media (max-width: 700px) {
+      .sidebar { width: 100%; position: relative; height: auto; }
+      .main { margin-left: 0; padding: 12px; }
+      .sidebar .logo img { width: 140px; }
+    }
+  </style>
+</head>
+<body class="login-body">
+
+  <!-- LOGIN -->
+  <div class="login-container" id="loginBox">
+    <img src="Img/logo.png" alt="Logo" class="logo">
+    <h2>Iniciar Sesión</h2>
+    <form id="loginForm">
+      <label for="usuario">Usuario</label>
+      <input type="text" id="usuario" placeholder="Escribe tu usuario">
+
+      <label for="password">Contraseña</label>
+      <input type="password" id="password" placeholder="Escribe tu contraseña">
+
+      <button type="submit">Ingresar</button>
+    </form>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <img src="Img/logo.png" alt="Logo">
+      <h2>ADN Control</h2>
+    </div>
+    <ul class="menu">
+      <li><a href="#" data-action="inicio"><i class="fas fa-home"></i> Inicio</a></li>
+      <li class="has-submenu">
+        <a href="#" class="has-submenu-toggle"><i class="fas fa-file-alt"></i> Preoperacionales <span class="arrow">▾</span></a>
+        <ul>
+          <li><a href="#" data-action="preoperacional">Preoperacional</a></li>
+          <li><a href="#" data-action="consultas">Consultas</a></li>
+        </ul>
+      </li>
+      <li><a href="#" data-action="config"><i class="fas fa-cog"></i> Configuración</a></li>
+    </ul>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main" id="main">
+    <h1>Bienvenido a ADN Control</h1>
+    <p>Usa el menú lateral para abrir Preoperacionales → Preoperacional.</p>
+  </div>
+
+  <!-- MODAL PREOPERACIONAL -->
+  <div id="modal-preoperacional" class="modal" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true">
+      <button class="close">&times;</button>
+      <h2>Preoperacional</h2>
+      <label for="tipoVehiculo"><strong>Tipo de vehículo</strong></label>
+      <select id="tipoVehiculo">
+        <option value="">-- Selecciona --</option>
+        <option value="cargador">Cargador</option>
+      </select>
+      <div id="formCargador" class="form-encuesta" style="display:none;">
+        <h3>INSPECCIÓN PREOPERACIONAL DEL CARGADOR</h3>
+        <form id="encuestaCargador">
+          <table>
+            <thead>
+              <tr>
+                <th>Ítem</th><th>Bueno ✓</th><th>Malo ✗</th><th>No aplica</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>FILTROS DE COMBUSTIBLE</td>
+                <td><input type="radio" name="filtros_combustible" value="Bueno"></td>
+                <td><input type="radio" name="filtros_combustible" value="Malo"></td>
+                <td><input type="radio" name="filtros_combustible" value="N/A"></td>
+              </tr>
+              <tr><td>FILTROS DE ACEITE</td>
+                <td><input type="radio" name="filtros_aceite" value="Bueno"></td>
+                <td><input type="radio" name="filtros_aceite" value="Malo"></td>
+                <td><input type="radio" name="filtros_aceite" value="N/A"></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="acciones-form">
+            <button type="button" id="guardarEncuesta">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONSULTAS -->
+  <div id="modal-consultas" class="modal" aria-hidden="true">
+    <div class="modal-content">
+      <button class="close">&times;</button>
+      <h2>Consultas de Preoperacionales</h2>
+      <p>Registros guardados:</p>
+      <table id="tablaConsultas">
+        <thead><tr><th>Fecha/Hora</th><th>Tipo</th><th>Acción</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- LIB jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- SCRIPT -->
+  <script>
+    // Login
+    document.getElementById("loginForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      const usuario = document.getElementById("usuario").value;
+      const pass = document.getElementById("password").value;
+      if (usuario === "Andrea" && pass === "Control*ADN") {
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("sidebar").style.display = "block";
+        document.getElementById("main").style.display = "block";
+      } else {
+        alert("Usuario o contraseña incorrectos ❌");
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const sidebar = document.getElementById('sidebar');
+      const modalPre = document.getElementById('modal-preoperacional');
+      const modalCon = document.getElementById('modal-consultas');
+      const tipoSel = document.getElementById('tipoVehiculo');
+      const formCarg = document.getElementById('formCargador');
+      const btnGuardar = document.getElementById('guardarEncuesta');
+      const tablaConsultasBody = document.querySelector('#tablaConsultas tbody');
+
+      function abrirModal(m){ m.style.display = "block"; m.setAttribute("aria-hidden","false"); }
+      function cerrarModal(m){ m.style.display = "none"; m.setAttribute("aria-hidden","true"); }
+
+      sidebar.addEventListener("click",(e)=>{
+        const a = e.target.closest("a[data-action]");
+        if(!a) return;
+        e.preventDefault();
+        if(a.dataset.action==="preoperacional") abrirModal(modalPre);
+        if(a.dataset.action==="consultas") { cargarConsultas(); abrirModal(modalCon); }
+      });
+
+      document.querySelectorAll(".has-submenu-toggle").forEach(btn=>{
+        btn.addEventListener("click", e=>{
+          e.preventDefault();
+          btn.parentElement.classList.toggle("open");
+        });
+      });
+
+      document.querySelectorAll(".modal .close").forEach(btn=>{
+        btn.addEventListener("click",()=> cerrarModal(btn.closest(".modal")));
+      });
+
+      window.addEventListener("click",(e)=>{ if(e.target.classList.contains("modal")) cerrarModal(e.target); });
+
+      tipoSel.addEventListener("change",()=>{ formCarg.style.display = tipoSel.value==="cargador" ? "block" : "none"; });
+
+      btnGuardar.addEventListener("click",()=>{
+        const tipo = tipoSel.value;
+        if(!tipo) return alert("Selecciona tipo");
+        const respuestas = leerRespuestas("#encuestaCargador");
+        const registro = {fecha:new Date().toISOString(), tipo:"Cargador", respuestas};
+        guardarEnLocal(registro);
+        generarPDFCargador(registro);
+        alert("Encuesta guardada ✅");
+        cerrarModal(modalPre);
+      });
+
+      function leerRespuestas(formSelector){
+        const filas=document.querySelectorAll(formSelector+" tbody tr");
+        const out=[];
+        filas.forEach(tr=>{
+          const item=tr.cells[0].innerText.trim();
+          const checked=tr.querySelector("input:checked");
+          out.push({item,valor:checked?checked.value:"Sin respuesta"});
+        });
+        return out;
+      }
+
+      function guardarEnLocal(registro){
+        const arr=JSON.parse(localStorage.getItem("adn_preops")||"[]");
+        arr.push(registro);
+        localStorage.setItem("adn_preops",JSON.stringify(arr));
+      }
+
+      function cargarConsultas(){
+        tablaConsultasBody.innerHTML="";
+        const arr=JSON.parse(localStorage.getItem("adn_preops")||"[]");
+        if(arr.length===0) return tablaConsultasBody.innerHTML="<tr><td colspan=3>Sin registros.</td></tr>";
+        arr.forEach((reg,idx)=>{
+          const tr=document.createElement("tr");
+          tr.innerHTML=`<td>${new Date(reg.fecha).toLocaleString()}</td><td>${reg.tipo}</td><td><button data-idx="${idx}">Descargar PDF</button></td>`;
+          tablaConsultasBody.appendChild(tr);
+        });
+        tablaConsultasBody.querySelectorAll("button").forEach(btn=>{
+          btn.addEventListener("click",()=>{
+            const arr2=JSON.parse(localStorage.getItem("adn_preops")||"[]");
+            const reg=arr2[btn.dataset.idx];
+            generarPDFCargador(reg);
+          });
+        });
+      }
+
+      function generarPDFCargador(reg){
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.text("INSPECCIÓN PREOPERACIONAL CARGADOR",10,15);
+        doc.text("Fecha: "+new Date(reg.fecha).toLocaleString(),10,25);
+        let y=40;
+        reg.respuestas.forEach(r=>{
+          doc.text(r.item+": "+r.valor,10,y);
+          y+=7;
+          if(y>280){doc.addPage(); y=20;}
+        });
+        doc.save("preoperacional.pdf");
+      }
+    });
+  </script>
+</body>
+</html>
